@@ -52,3 +52,30 @@ main p {
     font-size: 18px;
     color: #777777;
 }
+nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    margin-left: auto;
+}
+
+nav a {
+    color: #555555;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+nav a:hover {
+    color: #d5a900;
+}
+
+.login-btn {
+    margin-left: 30px;
+    padding: 11px 23px;
+    background: #303238;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+}
