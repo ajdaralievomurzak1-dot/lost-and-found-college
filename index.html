@@ -109,6 +109,56 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("Supabase connected!");
+    const form = document.getElementById("foundItemForm");
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const submitButton = form.querySelector("button[type='submit']");
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending...";
+
+    try {
+        const itemName = form.elements["item_name"].value.trim();
+        const description = form.elements["Description"].value.trim();
+        const contact = form.elements["contact"].value.trim();
+        const photo = form.elements["photo"].files[0];
+
+        if (!photo) {
+            throw new Error("Please select a photo.");
+        }
+
+        const filePath = `${Date.now()}-${photo.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+
+        const { error: uploadError } = await supabaseClient
+            .storage
+            .from("found-items-photos")
+            .upload(filePath, photo);
+
+        if (uploadError) throw uploadError;
+
+        const { error: insertError } = await supabaseClient
+            .from("found_items")
+            .insert([{
+                item_name: itemName,
+                Description: description,
+                contact: contact,
+                photo_url: filePath
+            }]);
+
+        if (insertError) throw insertError;
+
+        alert("Report submitted successfully!");
+        form.reset();
+
+    } catch (error) {
+        console.error(error);
+        alert("Error: " + error.message);
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit Report";
+    }
+});
 </script>
     
 </body>
