@@ -57,22 +57,41 @@
         <h2>Report a Found Item</h2>
         <p>Found something? Share its photo and details to help return it to its owner.</p>
 
-        <form class="report-form">
-            <label>Item name</label>
-            <input type="text" placeholder="What did you find?" required>
+       <form class="report-form" id="foundItemForm">
+    <label>Item name</label>
+    <input
+        type="text"
+        name="item_name"
+        placeholder="What did you find?"
+        required
+    >
 
-            <label>Description</label>
-            <textarea placeholder="Where and when did you find it?" required></textarea>
+    <label>Description</label>
+    <textarea
+        name="Description"
+        placeholder="Where and when did you find it?"
+        required
+    ></textarea>
 
-            <label>Photo of the item</label>
-            <input type="file" accept="image/*" required>
+    <label>Photo of the item</label>
+    <input
+        type="file"
+        name="photo"
+        accept="image/*"
+        required
+    >
 
-            <label>Your contact</label>
-            <input type="text" placeholder="Phone, Telegram or email" required>
+    <label>Your contact</label>
+    <input
+        type="text"
+        name="contact"
+        placeholder="Phone, Telegram or email"
+        required
+    >
 
-            <button type="submit">Submit Report</button>
-            <small>Your contact will only be visible to the college administrator.</small>
-        </form>
+    <button type="submit">Submit Report</button>
+    <small>Your contact will only be visible to the college administrator.</small>
+</form>
     </div>
 </section>
 
