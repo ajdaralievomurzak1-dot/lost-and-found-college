@@ -116,7 +116,68 @@ async function loadFoundItems() {
 
 // DISPLAY ITEMS
 
-function displayItems(items) {
+
+async function displayItems(items) {
+
+    const itemsList = document.getElementById("itemsList");
+
+    itemsList.replaceChildren();
+
+    if (items.length === 0) {
+        itemsList.textContent = "No items found.";
+        return;
+    }
+
+    for (const item of items) {
+
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        // PHOTO
+        if (item.photo_url) {
+
+            const { data, error } = await supabaseClient
+                .storage
+                .from("found-items-photos")
+                .createSignedUrl(item.photo_url, 3600);
+
+            if (!error && data?.signedUrl) {
+                const photo = document.createElement("img");
+
+                photo.src = data.signedUrl;
+                photo.alt = item.item_name || "Found item";
+                photo.style.width = "100%";
+                photo.style.maxWidth = "300px";
+                photo.style.borderRadius = "10px";
+
+                card.appendChild(photo);
+            }
+        }
+
+        const name = document.createElement("h3");
+        name.textContent = item.item_name || "Unnamed item";
+
+        const description = document.createElement("p");
+        description.textContent = item.Description || "";
+
+        const location = document.createElement("p");
+        location.textContent =
+            "Location: " + (item.location || "Not specified");
+
+        const date = document.createElement("p");
+
+        const dateValue = item.found_date
+            ? item.found_date.split("-").reverse().join(".")
+            : "Not specified";
+
+        date.textContent = "Date Found: " + dateValue;
+
+        card.append(name, description, location, date);
+
+        itemsList.appendChild(card);
+    }
+}
+ {
 
     const itemsList = document.getElementById("itemsList");
 
