@@ -181,7 +181,12 @@ function searchItems() {
 }
 
 document.getElementById("searchButton")
-    .addEventListener("click", searchItems);
+    .addEventListener("click", function() {
+        searchItems();
+
+        document.getElementById("items")
+            .scrollIntoView({ behavior: "smooth" });
+    });
 
 searchInput.addEventListener("input", searchItems);
 
