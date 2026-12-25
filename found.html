@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Found Items | Engineering College</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <img src="коледж.jpeg" alt="Engineering College Logo">
+        <span>ENGINEERING COLLEGE</span>
+    </div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="lost.html">Lost Items</a>
+        <a href="found.html">Found Items</a>
+        <a href="about.html">About</a>
+    </nav>
+</header>
+
+<main class="hero">
+    <div class="hero-content">
+        <span class="hero-label">ENGINEERING COLLEGE COMMUNITY</span>
+        <h1>Found <span>Items</span></h1>
+        <p>Report an item you have found to help its owner get it back.</p>
+    </div>
+
+    <section class="report-section">
+        <h2>Report Found Item</h2>
+
+        <form id="foundItemForm" class="report-form">
+            <input type="text" name="item_name" placeholder="Item name" required>
+            <textarea name="Description" placeholder="Description" required></textarea>
+            <label>Date Found</label>
+            <input type="date" name="found_date" required>
+            <input type="text" name="location" placeholder="Location where item was found" required>
+            <label>Upload Photo</label>
+            <input type="file" name="photo" accept="image/*">
+            <input type="text" name="contact" placeholder="Your contact information" required>
+            <button type="submit">Submit Report</button>
+        </form>
+    </section>
+</main>
+
+</body>
+</html>
