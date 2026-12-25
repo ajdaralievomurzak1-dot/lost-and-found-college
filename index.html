@@ -100,7 +100,7 @@ async function loadFoundItems() {
 
     const { data, error } = await supabaseClient
         .from("found_items_public")
-        .select("id, item_name, Description, found_date, location, created_at")
+        .select("id, item_name, Description, photo_url, found_date, location, created_at")
         .order("created_at", { ascending: false });
 
     if (error) {
