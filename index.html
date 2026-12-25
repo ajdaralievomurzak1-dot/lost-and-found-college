@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lost & Found | Engineering College</title>
+    <title>Home | Lost & Found College</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -17,11 +16,11 @@
     </div>
 
     <nav>
-    <a href="index.html">Home</a>
-    <a href="lost.html">Lost Items</a>
-    <a href="found.html">Found Items</a>
-    <a href="about.html">About</a>
-</nav>
+        <a href="index.html">Home</a>
+        <a href="lost.html">Lost Items</a>
+        <a href="found.html">Found Items</a>
+        <a href="about.html">About</a>
+    </nav>
 </header>
 
 <!-- HOME -->
@@ -37,7 +36,7 @@
         </h1>
 
         <p>
-            A simple and convenient way to report lost items
+            A simple and convenient way to find lost items
             and help return found belongings to their owners.
         </p>
 
@@ -45,7 +44,7 @@
             <input
                 type="text"
                 id="searchInput"
-                placeholder="Search for lost or found items..."
+                placeholder="Search for found items..."
             >
             <button type="button" id="searchButton">Search</button>
         </div>
@@ -56,116 +55,30 @@
 
 <!-- ALL FOUND ITEMS -->
 <section class="report-section" id="items">
+
     <div class="report-content">
+
         <span class="hero-label">COLLEGE COMMUNITY</span>
+
         <h2>All Found Items</h2>
+
         <p>Browse items reported by students.</p>
 
         <div id="itemsList">
             <p>Loading items...</p>
         </div>
+
     </div>
+
 </section>
 
-<!-- LOST ITEMS -->
-<section class="report-section" id="lost">
-    <div class="report-content">
-        <span class="hero-label">LOST SOMETHING?</span>
-        <h2>Lost Items</h2>
-        <p>
-            This section is for items reported as lost.
-            Lost item reporting will be added in a future update.
-        </p>
-    </div>
-</section>
-
-<!-- FOUND ITEMS FORM -->
-<section class="report-section" id="found">
-    <div class="report-content">
-
-        <span class="hero-label">HELP OUR COMMUNITY</span>
-
-        <h2>Report a Found Item</h2>
-
-        <p>
-            Found something? Share its details to help return it
-            to its owner.
-        </p>
-
-        <form class="report-form" id="foundItemForm">
-
-            <label>Item name</label>
-            <input
-                type="text"
-                name="item_name"
-                placeholder="What did you find?"
-                required
-            >
-
-            <label>Description</label>
-            <textarea
-                name="Description"
-                placeholder="Describe the item..."
-                required
-            ></textarea>
-
-            <label>Date Found</label>
-            <input
-                type="date"
-                name="found_date"
-                required
-            >
-
-            <label>Location</label>
-            <input
-                type="text"
-                name="location"
-                placeholder="Where did you find it?"
-                required
-            >
-
-            <label>Photo of the item</label>
-            <input
-                type="file"
-                name="photo"
-                accept="image/*"
-                required
-            >
-
-            <label>Your contact</label>
-            <input
-                type="text"
-                name="contact"
-                placeholder="Phone, Telegram or email"
-                required
-            >
-
-            <button type="submit">Submit Report</button>
-
-            <small>
-                Your contact will only be visible to the college administrator.
-            </small>
-
-        </form>
-    </div>
-</section>
-
-<!-- ABOUT -->
-<section class="report-section" id="about">
-    <div class="report-content">
-        <span class="hero-label">ABOUT OUR PROJECT</span>
-        <h2>About Lost & Found College</h2>
-        <p>
-            Lost & Found College is a platform designed to help
-            students find lost belongings and return found items
-            to their owners.
-        </p>
-    </div>
-</section>
-
+<!-- SUPABASE -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+
+// SUPABASE CONNECTION
+
 const SUPABASE_URL = "https://qhgedldqzfobdgwoylbq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_6814gQpUC6jozxC2IczKGg_wgQkN0AM";
 
@@ -176,75 +89,7 @@ const supabaseClient = window.supabase.createClient(
 
 console.log("Supabase connected!");
 
-// FORM SUBMISSION
-
-const form = document.getElementById("foundItemForm");
-
-form.addEventListener("submit", async function(event) {
-    event.preventDefault();
-
-    const submitButton = form.querySelector("button[type='submit']");
-
-    submitButton.disabled = true;
-    submitButton.textContent = "Sending...";
-
-    let uploadedFilePath = null;
-
-    try {
-        const itemName = form.elements["item_name"].value.trim();
-        const description = form.elements["Description"].value.trim();
-        const contact = form.elements["contact"].value.trim();
-        const foundDate = form.elements["found_date"].value;
-        const location = form.elements["location"].value.trim();
-        const photo = form.elements["photo"].files[0];
-
-        if (!photo) {
-            throw new Error("Please select a photo.");
-        }
-
-        const safeName = photo.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-        const filePath = `${Date.now()}-${safeName}`;
-
-        const { error: uploadError } = await supabaseClient
-            .storage
-            .from("found-items-photos")
-            .upload(filePath, photo);
-
-        if (uploadError) throw uploadError;
-
-        uploadedFilePath = filePath;
-
-        const { error: insertError } = await supabaseClient
-            .from("found_items")
-            .insert([{
-                item_name: itemName,
-                Description: description,
-                contact: contact,
-                found_date: foundDate,
-                location: location,
-                photo_url: filePath
-            }]);
-
-        if (insertError) throw insertError;
-
-        alert("Report submitted successfully!");
-
-        form.reset();
-
-        await loadFoundItems();
-
-    } catch (error) {
-        console.error(error);
-        alert("Error: " + error.message);
-
-    } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = "Submit Report";
-    }
-});
-
-
-// LOAD ITEMS FROM SUPABASE
+// LOAD ITEMS
 
 let allItems = [];
 
@@ -269,7 +114,6 @@ async function loadFoundItems() {
 
     displayItems(allItems);
 }
-
 
 // DISPLAY ITEMS
 
@@ -296,9 +140,11 @@ function displayItems(items) {
         description.textContent = item.Description || "";
 
         const location = document.createElement("p");
-        location.textContent = "Location: " + (item.location || "Not specified");
+        location.textContent =
+            "Location: " + (item.location || "Not specified");
 
         const date = document.createElement("p");
+
         const dateValue = item.found_date
             ? item.found_date.split("-").reverse().join(".")
             : "Not specified";
@@ -308,9 +154,9 @@ function displayItems(items) {
         card.append(name, description, location, date);
 
         itemsList.appendChild(card);
+
     });
 }
-
 
 // SEARCH
 
@@ -329,6 +175,7 @@ function searchItems() {
         ].join(" ").toLowerCase();
 
         return text.includes(query);
+
     });
 
     displayItems(filteredItems);
@@ -338,7 +185,6 @@ document.getElementById("searchButton")
     .addEventListener("click", searchItems);
 
 searchInput.addEventListener("input", searchItems);
-
 
 // START
 
