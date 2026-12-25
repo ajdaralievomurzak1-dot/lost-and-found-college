@@ -1,0 +1,34 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost Items | Engineering College</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <img src="коледж.jpeg" alt="Engineering College Logo">
+        <span>ENGINEERING COLLEGE</span>
+    </div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="lost.html">Lost Items</a>
+        <a href="found.html">Found Items</a>
+        <a href="about.html">About</a>
+    </nav>
+</header>
+
+<main class="hero">
+    <div class="hero-content">
+        <span class="hero-label">ENGINEERING COLLEGE COMMUNITY</span>
+        <h1>Lost <span>Items</span></h1>
+        <p>Here you can find information about lost belongings.</p>
+    </div>
+</main>
+
+</body>
+</html>
