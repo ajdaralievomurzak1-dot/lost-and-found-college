@@ -178,9 +178,19 @@ async function displayItems(items) {
 
         date.textContent = "Date Found: " + dateValue;
 
-        card.append(name, description, location, date);
+       card.append(name, description, location, date);
 
-        itemsList.appendChild(card);
+// VIEW DETAILS BUTTON
+
+const detailsButton = document.createElement("a");
+
+detailsButton.textContent = "View Details";
+detailsButton.href = "item.html?id=" + encodeURIComponent(item.id);
+detailsButton.className = "details-button";
+
+card.appendChild(detailsButton);
+
+itemsList.appendChild(card);
     }
 }
 
