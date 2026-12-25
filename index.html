@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,23 +7,25 @@
     <title>Lost & Found | Engineering College</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-   <header>
+<header>
     <div class="logo">
         <img src="коледж.jpeg" alt="Engineering College Logo">
         <span>ENGINEERING COLLEGE</span>
     </div>
 
     <nav>
-        <a href="index.html">Home</a>
+        <a href="#home">Home</a>
         <a href="#lost">Lost Items</a>
         <a href="#found">Found Items</a>
         <a href="#about">About</a>
     </nav>
 </header>
 
-   <main class="hero" id="about">
+<!-- HOME -->
+<main class="hero" id="home">
 
     <div class="hero-content">
 
@@ -39,58 +42,128 @@
         </p>
 
         <div class="search-box">
-            <input type="text" placeholder="Search for lost or found items...">
-            <button>Search</button>
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search for lost or found items..."
+            >
+            <button type="button" id="searchButton">Search</button>
         </div>
 
     </div>
-       <section class="report-section" id="found">
-    <div class="report-content">
-        <span class="hero-label">HELP OUR COMMUNITY</span>
-        <h2>Report a Found Item</h2>
-        <p>Found something? Share its photo and details to help return it to its owner.</p>
-
-       <form class="report-form" id="foundItemForm">
-    <label>Item name</label>
-    <input
-        type="text"
-        name="item_name"
-        placeholder="What did you find?"
-        required
-    >
-
-    <label>Description</label>
-    <textarea
-        name="Description"
-        placeholder="Where and when did you find it?"
-        required
-    ></textarea>
-
-    <label>Photo of the item</label>
-    <input
-        type="file"
-        name="photo"
-        accept="image/*"
-        required
-    >
-
-    <label>Your contact</label>
-    <input
-        type="text"
-        name="contact"
-        placeholder="Phone, Telegram or email"
-        required
-    >
-
-    <button type="submit">Submit Report</button>
-    <small>Your contact will only be visible to the college administrator.</small>
-</form>
-    </div>
-</section>
 
 </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- ALL FOUND ITEMS -->
+<section class="report-section" id="items">
+    <div class="report-content">
+        <span class="hero-label">COLLEGE COMMUNITY</span>
+        <h2>All Found Items</h2>
+        <p>Browse items reported by students.</p>
+
+        <div id="itemsList">
+            <p>Loading items...</p>
+        </div>
+    </div>
+</section>
+
+<!-- LOST ITEMS -->
+<section class="report-section" id="lost">
+    <div class="report-content">
+        <span class="hero-label">LOST SOMETHING?</span>
+        <h2>Lost Items</h2>
+        <p>
+            This section is for items reported as lost.
+            Lost item reporting will be added in a future update.
+        </p>
+    </div>
+</section>
+
+<!-- FOUND ITEMS FORM -->
+<section class="report-section" id="found">
+    <div class="report-content">
+
+        <span class="hero-label">HELP OUR COMMUNITY</span>
+
+        <h2>Report a Found Item</h2>
+
+        <p>
+            Found something? Share its details to help return it
+            to its owner.
+        </p>
+
+        <form class="report-form" id="foundItemForm">
+
+            <label>Item name</label>
+            <input
+                type="text"
+                name="item_name"
+                placeholder="What did you find?"
+                required
+            >
+
+            <label>Description</label>
+            <textarea
+                name="Description"
+                placeholder="Describe the item..."
+                required
+            ></textarea>
+
+            <label>Date Found</label>
+            <input
+                type="date"
+                name="found_date"
+                required
+            >
+
+            <label>Location</label>
+            <input
+                type="text"
+                name="location"
+                placeholder="Where did you find it?"
+                required
+            >
+
+            <label>Photo of the item</label>
+            <input
+                type="file"
+                name="photo"
+                accept="image/*"
+                required
+            >
+
+            <label>Your contact</label>
+            <input
+                type="text"
+                name="contact"
+                placeholder="Phone, Telegram or email"
+                required
+            >
+
+            <button type="submit">Submit Report</button>
+
+            <small>
+                Your contact will only be visible to the college administrator.
+            </small>
+
+        </form>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section class="report-section" id="about">
+    <div class="report-content">
+        <span class="hero-label">ABOUT OUR PROJECT</span>
+        <h2>About Lost & Found College</h2>
+        <p>
+            Lost & Found College is a platform designed to help
+            students find lost belongings and return found items
+            to their owners.
+        </p>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 const SUPABASE_URL = "https://qhgedldqzfobdgwoylbq.supabase.co";
@@ -102,26 +175,35 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("Supabase connected!");
-    const form = document.getElementById("foundItemForm");
+
+// FORM SUBMISSION
+
+const form = document.getElementById("foundItemForm");
 
 form.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const submitButton = form.querySelector("button[type='submit']");
+
     submitButton.disabled = true;
     submitButton.textContent = "Sending...";
+
+    let uploadedFilePath = null;
 
     try {
         const itemName = form.elements["item_name"].value.trim();
         const description = form.elements["Description"].value.trim();
         const contact = form.elements["contact"].value.trim();
+        const foundDate = form.elements["found_date"].value;
+        const location = form.elements["location"].value.trim();
         const photo = form.elements["photo"].files[0];
 
         if (!photo) {
             throw new Error("Please select a photo.");
         }
 
-        const filePath = `${Date.now()}-${photo.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const safeName = photo.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const filePath = `${Date.now()}-${safeName}`;
 
         const { error: uploadError } = await supabaseClient
             .storage
@@ -130,29 +212,139 @@ form.addEventListener("submit", async function(event) {
 
         if (uploadError) throw uploadError;
 
+        uploadedFilePath = filePath;
+
         const { error: insertError } = await supabaseClient
             .from("found_items")
             .insert([{
                 item_name: itemName,
                 Description: description,
                 contact: contact,
+                found_date: foundDate,
+                location: location,
                 photo_url: filePath
             }]);
 
         if (insertError) throw insertError;
 
         alert("Report submitted successfully!");
+
         form.reset();
+
+        await loadFoundItems();
 
     } catch (error) {
         console.error(error);
         alert("Error: " + error.message);
+
     } finally {
         submitButton.disabled = false;
         submitButton.textContent = "Submit Report";
     }
 });
+
+
+// LOAD ITEMS FROM SUPABASE
+
+let allItems = [];
+
+async function loadFoundItems() {
+
+    const itemsList = document.getElementById("itemsList");
+
+    itemsList.textContent = "Loading items...";
+
+    const { data, error } = await supabaseClient
+        .from("found_items_public")
+        .select("id, item_name, Description, found_date, location, created_at")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error(error);
+        itemsList.textContent = "Could not load items. Please try again.";
+        return;
+    }
+
+    allItems = data || [];
+
+    displayItems(allItems);
+}
+
+
+// DISPLAY ITEMS
+
+function displayItems(items) {
+
+    const itemsList = document.getElementById("itemsList");
+
+    itemsList.replaceChildren();
+
+    if (items.length === 0) {
+        itemsList.textContent = "No items found.";
+        return;
+    }
+
+    items.forEach(item => {
+
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        const name = document.createElement("h3");
+        name.textContent = item.item_name || "Unnamed item";
+
+        const description = document.createElement("p");
+        description.textContent = item.Description || "";
+
+        const location = document.createElement("p");
+        location.textContent = "Location: " + (item.location || "Not specified");
+
+        const date = document.createElement("p");
+        const dateValue = item.found_date
+            ? item.found_date.split("-").reverse().join(".")
+            : "Not specified";
+
+        date.textContent = "Date Found: " + dateValue;
+
+        card.append(name, description, location, date);
+
+        itemsList.appendChild(card);
+    });
+}
+
+
+// SEARCH
+
+const searchInput = document.getElementById("searchInput");
+
+function searchItems() {
+
+    const query = searchInput.value.trim().toLowerCase();
+
+    const filteredItems = allItems.filter(item => {
+
+        const text = [
+            item.item_name,
+            item.Description,
+            item.location
+        ].join(" ").toLowerCase();
+
+        return text.includes(query);
+    });
+
+    displayItems(filteredItems);
+}
+
+document.getElementById("searchButton")
+    .addEventListener("click", searchItems);
+
+searchInput.addEventListener("input", searchItems);
+
+
+// START
+
+loadFoundItems();
+
 </script>
-    
+
 </body>
 </html>
