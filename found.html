@@ -44,6 +44,68 @@
         </form>
     </section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<script>
+const SUPABASE_URL = "https://qhgedldqzfobdgwoylbq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_6814gQpUC6jozxC2IczKGg_wgQkN0AM";
+
+const supabaseClient = supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const form = document.getElementById("foundItemForm");
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const formData = new FormData(form);
+
+    const itemName = formData.get("item_name");
+    const description = formData.get("Description");
+    const foundDate = formData.get("found_date");
+    const location = formData.get("location");
+    const contact = formData.get("contact");
+    const photo = formData.get("photo");
+
+    let photoUrl = null;
+
+    try {
+        if (photo && photo.size > 0) {
+            const fileName = Date.now() + "_" + photo.name;
+
+            const { data: uploadData, error: uploadError } =
+                await supabaseClient.storage
+                    .from("found-items-photos")
+                    .upload(fileName, photo);
+
+            if (uploadError) throw uploadError;
+
+            photoUrl = uploadData.path;
+        }
+
+        const { error } = await supabaseClient
+            .from("found_items")
+            .insert([{
+                item_name: itemName,
+                Description: description,
+                found_date: foundDate,
+                location: location,
+                contact: contact,
+                photo_url: photoUrl
+            }]);
+
+        if (error) throw error;
+
+        alert("Report submitted successfully!");
+        form.reset();
+
+    } catch (error) {
+        console.error(error);
+        alert("Error: " + error.message);
+    }
+});
+</script>
 </body>
 </html>
