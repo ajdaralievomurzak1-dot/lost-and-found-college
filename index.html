@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,9 +23,7 @@
     </nav>
 </header>
 
-<!-- HOME -->
 <main class="hero" id="home">
-
     <div class="hero-content">
 
         <span class="hero-label">ENGINEERING COLLEGE COMMUNITY</span>
@@ -49,12 +48,9 @@
         </div>
 
     </div>
-
 </main>
 
-<!-- ALL FOUND ITEMS -->
 <section class="report-section" id="items">
-
     <div class="report-content">
 
         <span class="hero-label">COLLEGE COMMUNITY</span>
@@ -68,10 +64,8 @@
         </div>
 
     </div>
-
 </section>
 
-<!-- SUPABASE -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
@@ -92,7 +86,7 @@ console.log("Supabase connected!");
 
 let allItems = [];
 
-async function loadFoundItems()
+async function loadFoundItems() {
 
     const itemsList = document.getElementById("itemsList");
 
@@ -104,18 +98,17 @@ async function loadFoundItems()
         .order("created_at", { ascending: false });
 
     if (error) {
-        console.error(error);
+        console.error("Loading error:", error);
         itemsList.textContent = "Could not load items. Please try again.";
         return;
     }
 
     allItems = data || [];
 
-    displayItems(allItems);
+    await displayItems(allItems);
 }
 
-// DISPLAY ITEMS
-
+// DISPLAY ITEMS AND PHOTOS
 
 async function displayItems(items) {
 
@@ -134,6 +127,7 @@ async function displayItems(items) {
         card.className = "item-card";
 
         // PHOTO
+
         if (item.photo_url) {
 
             const { data, error } = await supabaseClient
@@ -141,7 +135,8 @@ async function displayItems(items) {
                 .from("found-items-photos")
                 .createSignedUrl(item.photo_url, 3600);
 
-            if (!error && data?.signedUrl) {
+            if (!error && data && data.signedUrl) {
+
                 const photo = document.createElement("img");
 
                 photo.src = data.signedUrl;
@@ -151,18 +146,29 @@ async function displayItems(items) {
                 photo.style.borderRadius = "10px";
 
                 card.appendChild(photo);
+
+            } else {
+                console.error("Photo loading error:", error);
             }
         }
 
+        // ITEM NAME
+
         const name = document.createElement("h3");
         name.textContent = item.item_name || "Unnamed item";
+
+        // DESCRIPTION
 
         const description = document.createElement("p");
         description.textContent = item.Description || "";
 
+        // LOCATION
+
         const location = document.createElement("p");
         location.textContent =
             "Location: " + (item.location || "Not specified");
+
+        // DATE
 
         const date = document.createElement("p");
 
@@ -176,53 +182,13 @@ async function displayItems(items) {
 
         itemsList.appendChild(card);
     }
-}
- {
-
-    const itemsList = document.getElementById("itemsList");
-
-    itemsList.replaceChildren();
-
-    if (items.length === 0) {
-        itemsList.textContent = "No items found.";
-        return;
-    }
-
-    items.forEach(item => {
-
-        const card = document.createElement("div");
-        card.className = "item-card";
-
-        const name = document.createElement("h3");
-        name.textContent = item.item_name || "Unnamed item";
-
-        const description = document.createElement("p");
-        description.textContent = item.Description || "";
-
-        const location = document.createElement("p");
-        location.textContent =
-            "Location: " + (item.location || "Not specified");
-
-        const date = document.createElement("p");
-
-        const dateValue = item.found_date
-            ? item.found_date.split("-").reverse().join(".")
-            : "Not specified";
-
-        date.textContent = "Date Found: " + dateValue;
-
-        card.append(name, description, location, date);
-
-        itemsList.appendChild(card);
-
-    });
 }
 
 // SEARCH
 
 const searchInput = document.getElementById("searchInput");
 
-function searchItems() {
+async function searchItems() {
 
     const query = searchInput.value.trim().toLowerCase();
 
@@ -235,19 +201,23 @@ function searchItems() {
         ].join(" ").toLowerCase();
 
         return text.includes(query);
-
     });
 
-    displayItems(filteredItems);
+    await displayItems(filteredItems);
 }
 
+// SEARCH BUTTON
+
 document.getElementById("searchButton")
-    .addEventListener("click", function() {
-        searchItems();
+    .addEventListener("click", async function() {
+
+        await searchItems();
 
         document.getElementById("items")
             .scrollIntoView({ behavior: "smooth" });
     });
+
+// LIVE SEARCH
 
 searchInput.addEventListener("input", searchItems);
 
